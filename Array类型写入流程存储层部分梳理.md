@@ -1,6 +1,6 @@
-```
-写入流程
+##写入流程
 
+```
 BetaRowsetWriter
       |
       v
@@ -11,15 +11,15 @@ ColumnWriter
       |
       v
 PageBuilder、IndexBuilder、NullBitmapBuilder
+```
 
 
 
+##写入分为三个阶段
 
+###一、init阶段
 
-写入分为三个阶段
-
-一、init阶段
-
+```
 BetaRowsetWriter::init()        初始化segment_writer
          |
          v
@@ -41,8 +41,11 @@ ColumnWriter::init()            ScalaColumnWriter::init()
                                         |---------------_null_writer::init()
                                         |---------------_item_writer::init()
 
+```
 
-二、写入阶段
+###二、写入阶段
+
+```
 BetaRowSetWriter::add_block()
         |
         v
@@ -65,13 +68,17 @@ ColumnWriter::append()          插入一批次数据
                                                                                            |----------  _offset_writer::append_data() 
                                                                                            |----------  _item_writer::append_data()
                                                                                            |----------  _null_writer::append_data()
+```
 
-PageBuilder:
+###PageBuilder:
+
 以bitshuffle为例，存放了两段连续的地址_data和_buffer，用faststring包装
              _data   --- 存放append进来的数据
              _buffer --- 存放压缩后的数据
 
 各类型对应的ecoding方式;
+
+```
 TINYINT/SMALLINT/INT/BIGINT/LARGEINT	BIT_SHUFFLE
 FLOAT/DOUBLE/DECIMAL	                BIT_SHUFFLE
 CHAR/VARCHAR	                        DICT
@@ -79,9 +86,11 @@ BOOL	                                RLE
 DATE/DATETIME	                        BIT_SHUFFLE
 HLL/OBJECT	                        PLAIN
 ARRAY                                   BIT_SHUFFLE
+```
 
 当前page_builder内的地址写满后, column_writer调用finish_current_page()方法生成一个压缩后的DataPage,多次flush生成一个DataPage链表
 
+```
 |---------------------|         |---------------------|         |---------------------|
 | Data Page 0         |         | Data Page 1         |         | Data Page 2         |
 |                     |         |                     |         |                     |
@@ -89,8 +98,11 @@ ARRAY                                   BIT_SHUFFLE
 | PageFooterPB footer |         | PageFooterPB footer |         | PageFooterPB footer |
 | Page* next          |         | Page* next          |         | Page* next          |
 |---------------------|         |---------------------|         |---------------------|
+```
 
 一个DataPage的存储结构
+
+```
 -----------------------------------------
 |                                       |
 |                Data                   |
@@ -108,8 +120,11 @@ ARRAY                                   BIT_SHUFFLE
 |          |----------------------------|
 |          |   NullMapSize              |
 |---------------------------------------|
+```
 
 一个Segment的存储结构
+
+```
 -----------------------------------------
 |          |            | Data Page 0   |
 |          |  Column    |---------------|
@@ -143,16 +158,22 @@ ARRAY                                   BIT_SHUFFLE
 |          |----------------------------|
 |          |       Magic Code           |
 |----------|----------------------------|
+```
 
 假设一个表为:
+
+```
 +-------+----------------+------+-------+---------+-------+
 | Field | Type           | Null | Key   | Default | Extra |
 +-------+----------------+------+-------+---------+-------+
 | k1    | INT            | Yes  | true  | NULL    |       |
 | k2    | ARRAY<INT(11)> | Yes  | false | NULL    | NONE  |
 +-------+----------------+------+-------+---------+-------+
+```
 
 那么它的segment的data region应该是:
+
+```
 -----------------------------------------
 |          |            | Data Page 0   |
 |          |  Column    |---------------|
@@ -172,8 +193,11 @@ ARRAY                                   BIT_SHUFFLE
 |          |  item      |---------------|
 |          |            |     ...       |
 |----------|------------|---------------|
+```
 
-三、落盘阶段
+##三、落盘阶段
+
+```
 BetaRowSetWriter::flush()
       |
       v
