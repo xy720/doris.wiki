@@ -70,7 +70,7 @@ ColumnWriter::append()          插入一批次数据
                                                                                            |----------  _null_writer::append_data()
 ```
 
-### PageBuilder:
+#### PageBuilder:
 
 以bitshuffle为例，存放了两段连续的地址_data和_buffer，用faststring包装
 
