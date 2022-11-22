@@ -1,4 +1,4 @@
-##写入流程
+# 写入流程
 
 ```
 BetaRowsetWriter
@@ -15,9 +15,9 @@ PageBuilder、IndexBuilder、NullBitmapBuilder
 
 
 
-##写入分为三个阶段
+## 写入分为三个阶段
 
-###一、init阶段
+### 一、init阶段
 
 ```
 BetaRowsetWriter::init()        初始化segment_writer
@@ -43,7 +43,7 @@ ColumnWriter::init()            ScalaColumnWriter::init()
 
 ```
 
-###二、写入阶段
+### 二、写入阶段
 
 ```
 BetaRowSetWriter::add_block()
@@ -70,7 +70,7 @@ ColumnWriter::append()          插入一批次数据
                                                                                            |----------  _null_writer::append_data()
 ```
 
-###PageBuilder:
+### PageBuilder:
 
 以bitshuffle为例，存放了两段连续的地址_data和_buffer，用faststring包装
              _data   --- 存放append进来的数据
@@ -195,7 +195,7 @@ ARRAY                                   BIT_SHUFFLE
 |----------|------------|---------------|
 ```
 
-##三、落盘阶段
+### 三、落盘阶段
 
 ```
 BetaRowSetWriter::flush()
