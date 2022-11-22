@@ -51,7 +51,8 @@ BetaRowSetWriter::add_block()
         v
 SegmentWriter::append_block()   向量化引擎对对内存block内每个Column的数据进行了一次转化，转化成了存储层对应的格式
         |                              |-----------------    一般类型  ---> 不做任何转化
-        |                              |-----------------    Array类型 ---> 将ColumnArray转化为PaddedPodArray<CollectionValue>,需重新分配一段地址存放PaddedPodArray<CollectionValue>,没有发生拷
+        |                              |-----------------    Array类型 ---> 将ColumnArray转化为PaddedPodArray<CollectionValue>,
+        |                                                                  需重新分配一段地址存放PaddedPodArray<CollectionValue>,没有发生拷贝
         v
 ColumnWriter::append()          插入一批次数据
                                        |-----------------    列可为空  ---> append_nullable   if null_map is [1, 1, 1, 0, 0], step is 3 and 2
@@ -59,7 +60,8 @@ ColumnWriter::append()          插入一批次数据
                                                                                   |---------- is not null --->  append_data(uint8* data, step)
 
                                                                                   ScalaColumnWriter::append_nulls(step) 写入 _null_bitmap_builder
-                                                                                  ScalaColumnWriter::append_data(uint8* data, step) 写入 _page_builder 再写入 _null_bitmap_builder
+                                                                                  ScalaColumnWriter::append_data(uint8* data, step) 写入 _page_builder 
+                                                                                                                                    再写入 _null_bitmap_builder
 
                                                                                   ArrayColumnWriter::append_nulls(step) 
                                                                                            |----------  _offset_writer::append_data()
