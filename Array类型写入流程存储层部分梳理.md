@@ -73,8 +73,9 @@ ColumnWriter::append()          插入一批次数据
 ### PageBuilder:
 
 以bitshuffle为例，存放了两段连续的地址_data和_buffer，用faststring包装
-             _data   --- 存放append进来的数据
-             _buffer --- 存放压缩后的数据
+
+             * _data   --- 存放append进来的数据
+             * _buffer --- 存放压缩后的数据
 
 各类型对应的ecoding方式;
 
