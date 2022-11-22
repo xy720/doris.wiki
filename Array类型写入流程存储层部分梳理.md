@@ -1,4 +1,4 @@
-
+```
 写入流程
 
 BetaRowsetWriter
@@ -186,3 +186,4 @@ ColumnWriter::write_data()    对DataPage链表的每个压缩后的page进行�
                                                                        |------------ _offset_writer::write_data()
                                                                        |------------ _null_writer::write_data()
                                                                        |------------ _item_writer::write_data()
+```
