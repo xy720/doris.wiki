@@ -1,15 +1,15 @@
-问题：
-1、怎么避免读取struct的全部列
-2、怎么设计struct的ordinal index
-
-
 读取流程
 一、init
 
 1、prepare阶段
+
+```
 Scanner::prepare()        根据fe发送的tuple和slot来初始化返回列 (DescriptorTbl)
+```
 
 2、open阶段
+
+```
 Scanner::open()                 
       |
       v
@@ -32,8 +32,11 @@ ColumnIterator::init()     FileColumnIterator::init()
                                     |--------------------_offset_iterator::init()
                                     |--------------------_item_iterator::init()
                                     |--------------------_null_iterator::init()
+```
 
 二、读取阶段
+
+```
 Scanner::next_block_with_aggregation()
       |
       v
@@ -65,11 +68,11 @@ ColumnIterator::next_batch()       FileColumnIterator::next_batch()
                                            |----a         -fe create
                                            |----b
                                            |----c
-Select s.x from table
+```
 
 一个STRUCT <a: INT, b: INT, ... n INT>类型列s的存储结构
 
-Table {a, b, c}
+```
 -----------------------------------------
 |          |            | Data Page 0   |
 |          |  Column    |---------------|
@@ -103,9 +106,11 @@ Table {a, b, c}
 |          |----------------------------|
 |          |       Magic Code           |
 |----------|----------------------------|
+```
 
 存储结构和元数据
 
+```
 Tablet          TabletMeta          (建表时生成)         通过fe发送过来的TCreateTabletReq生成
   |                 |
   v                 v
@@ -116,11 +121,14 @@ Segment         SegmentFooter       (导入时生成)
   |                 |
   v                 v
 Column          ColumnMeta          (导入时生成)
+```
 
 
 协议部分
 
 写入:
+
+```
 TCreateTabletReq (CreateTable/SchemaChange发送)
       |
       v
@@ -128,8 +136,11 @@ TTabletSchema    (通过fe元数据生成)
       |
       v
    TColumn       (通过fe元数据生成)
+```
 
 读取
+
+```
 DescriptorTbl
       |
       v
@@ -137,9 +148,11 @@ TupleDescriptor
       |
       v
 SlotDescriptor   (可确定返回列)
-
+```
 
 To do
+
+```
 元数据：
 一、协议层支持子列 (已支持)
 二、fe元数据支持子列,slot,tuple,column等等 (未支持)
@@ -159,7 +172,7 @@ To do
 
 计算
 一、支持ColumnStruct、DataTypeStruct、Struct Field (未支持)
-
+```
 
 
 
